@@ -6,6 +6,7 @@ const news = defineCollection({
 		title: z.string(),
 		date: z.coerce.date(),
 		link: z.string().url().optional(),
+		archived: z.boolean().optional(),
 	}),
 });
 

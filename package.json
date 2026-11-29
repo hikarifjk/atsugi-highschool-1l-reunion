@@ -6,9 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "members:encrypt": "node scripts/encrypt-members.mjs",
-    "members:decrypt": "node scripts/decrypt-members.mjs"
+    "astro": "astro"
   },
   "dependencies": {
     "astro": "^5.17.1"
