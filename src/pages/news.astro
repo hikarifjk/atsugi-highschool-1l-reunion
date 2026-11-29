@@ -1,10 +1,14 @@
 ﻿---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 const news = (await getCollection('news')).sort(
 	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+const newsCards = await Promise.all(news.map(async (item) => ({
+	...item.data,
+	Content: (await render(item)).Content,
+})));
 
 const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
 	year: 'numeric',
@@ -18,13 +22,13 @@ const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
 		<h1>最新情報一覧</h1>
 		<ul class="news-list">
 			{
-				news.map((item) => (
+				newsCards.map(({ date, title, link, archived, Content }) => (
 					<li class="card">
-						<p class="news-meta">{dateFormatter.format(item.data.date)}</p>
-						<h2>{item.data.title}</h2>
-						<p>{item.body}</p>
-						{item.data.link && (
-							<p><a class="text-link" href={item.data.link} target="_blank" rel="noopener noreferrer">関連リンクを見る</a></p>
+						<p class="news-meta">{dateFormatter.format(date)}{archived && ' · 過去の案内'}</p>
+						<h2>{title}</h2>
+						<div class="news-body"><Content /></div>
+						{link && (
+							<p><a class="text-link" href={link} target="_blank" rel="noopener noreferrer">関連リンクを見る</a></p>
 						)}
 					</li>
 				))
@@ -64,6 +68,10 @@ const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
 		font-size: 0.9rem;
 		color: var(--subtle);
 		margin-bottom: 0.3rem;
+	}
+
+	.news-body {
+		line-height: 1.7;
 	}
 
 	.text-link {
